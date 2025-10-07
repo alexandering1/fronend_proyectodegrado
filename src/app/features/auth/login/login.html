@@ -1,0 +1,73 @@
+<div class="login-container">
+  <mat-card class="login-card">
+
+    <!-- Logo Universidad -->
+    <div class="university-logo">
+      <img src="assets/imagenes/logoescudo.png"
+           alt="Escudo Universidad del Pacífico"
+           class="logo-image"
+           (load)="onUniversityLogoLoad()"
+           (error)="onUniversityLogoError($event)">
+    </div>
+
+    <!-- Títulos -->
+    <mat-card-header class="card-header">
+      <mat-card-title class="card-title">SISTEGRA-UP</mat-card-title>
+      <mat-card-subtitle class="card-subtitle">
+        Sistema de Gestión de Trabajos de Grado
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <!-- Formulario de login -->
+    <mat-card-content class="card-content">
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+
+        <!-- Campo Email -->
+        <mat-form-field class="full-width custom-field" appearance="outline">
+          <mat-label>Email Institucional</mat-label>
+          <input matInput type="email" formControlName="email" placeholder="ejemplo@unipacifico.edu.co" required>
+          <mat-icon matSuffix class="field-icon">email</mat-icon>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('required')">Email es requerido</mat-error>
+          <mat-error *ngIf="loginForm.get('email')?.hasError('email')">Email inválido</mat-error>
+        </mat-form-field>
+
+        <!-- Campo Contraseña -->
+        <mat-form-field class="full-width custom-field" appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" placeholder="Ingrese su contraseña" required>
+          <mat-icon matSuffix class="field-icon">lock</mat-icon>
+          <button mat-icon-button matSuffix type="button" class="password-toggle"
+                  (click)="togglePasswordVisibility()">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="loginForm.get('password')?.hasError('required')">Contraseña es requerida</mat-error>
+        </mat-form-field>
+
+        <!-- Botón de envío -->
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit"
+                  class="login-button full-width"
+                  [disabled]="loginForm.invalid || isLoading">
+            <mat-spinner *ngIf="isLoading" diameter="20" class="button-spinner"></mat-spinner>
+            <span class="button-text">{{ isLoading ? 'Iniciando sesión...' : 'Iniciar Sesión' }}</span>
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+
+    <!-- Enlaces -->
+    <mat-card-actions class="card-actions">
+      <div class="register-link">
+        <p>
+          ¿No tienes cuenta?
+          <a routerLink="/auth/register" class="register-link-text">Regístrate como estudiante</a>
+        </p>
+      </div>
+      <div class="help-links">
+        <a routerLink="/auth/forgot-password" class="help-link">¿Olvidaste tu contraseña?</a>
+        <span class="separator">•</span>
+        <a  class="help-link">Ayuda</a>
+      </div>
+    </mat-card-actions>
+  </mat-card>
+</div>

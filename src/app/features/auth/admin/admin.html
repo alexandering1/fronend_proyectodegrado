@@ -1,0 +1,619 @@
+<!-- admin.component.html -->
+<div class="admin-layout">
+  <!-- Header con navegación -->
+  <mat-toolbar color="primary" class="admin-header">
+    <button mat-icon-button (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span class="header-title">Panel de Administración</span>
+    <span class="spacer"></span>
+
+    <!-- Info del usuario actual -->
+    @if (currentUser) {
+      <div class="user-info">
+        <span class="user-name">{{currentUser.nombres}} {{currentUser.apellidos}}</span>
+        <mat-chip-set>
+          <mat-chip class="role-administrador">
+            Administrador
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+    }
+  </mat-toolbar>
+
+  <div class="admin-container">
+    <!-- Sidebar de navegación admin -->
+    <nav class="admin-sidebar">
+      <div class="sidebar-content">
+        <h3>Gestión</h3>
+        <ul class="admin-nav">
+          <li>
+            <button
+              mat-button
+              class="nav-button"
+              [class.active]="activeTab === 0"
+              (click)="setActiveTab(0)">
+              <mat-icon>person_add</mat-icon>
+              Crear Usuario
+            </button>
+          </li>
+          <li>
+            <button
+              mat-button
+              class="nav-button"
+              [class.active]="activeTab === 1"
+              (click)="setActiveTab(1)">
+              <mat-icon>swap_horiz</mat-icon>
+              Cambiar Rol
+            </button>
+          </li>
+          <li>
+            <button
+              mat-button
+              class="nav-button"
+              [class.active]="activeTab === 2"
+              (click)="setActiveTab(2)">
+              <mat-icon>people</mat-icon>
+              Lista Usuarios
+            </button>
+          </li>
+          <li>
+            <button
+              mat-button
+              class="nav-button"
+              [class.active]="activeTab === 3"
+              (click)="setActiveTab(3)">
+              <mat-icon>info</mat-icon>
+              Información
+            </button>
+          </li>
+        </ul>
+
+        <!-- Estadísticas rápidas -->
+        <div class="quick-stats">
+          <h4>Estadísticas</h4>
+          <div class="stat-item">
+            <mat-icon class="stat-icon estudiante">school</mat-icon>
+            <div class="stat-info">
+              <span class="stat-number">{{userStats.estudiantes}}</span>
+              <span class="stat-label">Estudiantes</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <mat-icon class="stat-icon docente">person</mat-icon>
+            <div class="stat-info">
+              <span class="stat-number">{{userStats.docentes}}</span>
+              <span class="stat-label">Docentes</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <mat-icon class="stat-icon coordinador">supervisor_account</mat-icon>
+            <div class="stat-info">
+              <span class="stat-number">{{userStats.coordinadores}}</span>
+              <span class="stat-label">Coordinadores</span>
+            </div>
+          </div>
+          <div class="stat-item">
+            <mat-icon class="stat-icon administrador">admin_panel_settings</mat-icon>
+            <div class="stat-info">
+              <span class="stat-number">{{userStats.administradores}}</span>
+              <span class="stat-label">Administradores</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Contenido principal -->
+    <main class="admin-main">
+      <!-- Tab 0: Crear Usuario -->
+      @if (activeTab === 0) {
+        <div class="tab-content">
+          <mat-card class="main-card">
+            <mat-card-header>
+              <div mat-card-avatar class="card-avatar create-user">
+                <mat-icon>person_add</mat-icon>
+              </div>
+              <mat-card-title>Crear Nuevo Usuario</mat-card-title>
+              <mat-card-subtitle>Registro de estudiantes, docentes, coordinadores y administradores</mat-card-subtitle>
+            </mat-card-header>
+
+            <mat-card-content>
+              <form [formGroup]="createUserForm" (ngSubmit)="createUser()">
+                <div class="form-grid">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Código Institucional</mat-label>
+                    <input matInput formControlName="codigoInstitucional" required>
+                    <mat-icon matSuffix>badge</mat-icon>
+                    @if (createUserForm.get('codigoInstitucional')?.hasError('required')) {
+                      <mat-error>Código es requerido</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Tipo de Usuario</mat-label>
+                    <mat-select formControlName="tipoUsuario" required>
+                      <mat-option [value]="TipoUsuarioEnum.ESTUDIANTE">
+                        <mat-icon>school</mat-icon>
+                        Estudiante
+                      </mat-option>
+                      <mat-option [value]="TipoUsuarioEnum.DOCENTE">
+                        <mat-icon>person</mat-icon>
+                        Docente
+                      </mat-option>
+                      <mat-option [value]="TipoUsuarioEnum.COORDINADOR">
+                        <mat-icon>supervisor_account</mat-icon>
+                        Coordinador
+                      </mat-option>
+                      <mat-option [value]="TipoUsuarioEnum.ADMINISTRADOR">
+                        <mat-icon>admin_panel_settings</mat-icon>
+                        Administrador
+                      </mat-option>
+                    </mat-select>
+                    @if (createUserForm.get('tipoUsuario')?.hasError('required')) {
+                      <mat-error>Seleccione un tipo de usuario</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Nombres</mat-label>
+                    <input matInput formControlName="nombres" required>
+                    <mat-icon matSuffix>person</mat-icon>
+                    @if (createUserForm.get('nombres')?.hasError('required')) {
+                      <mat-error>Nombres son requeridos</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Apellidos</mat-label>
+                    <input matInput formControlName="apellidos" required>
+                    <mat-icon matSuffix>person_outline</mat-icon>
+                    @if (createUserForm.get('apellidos')?.hasError('required')) {
+                      <mat-error>Apellidos son requeridos</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Email</mat-label>
+                    <input matInput type="email" formControlName="email" required>
+                    <mat-icon matSuffix>email</mat-icon>
+                    @if (createUserForm.get('email')?.hasError('required')) {
+                      <mat-error>Email es requerido</mat-error>
+                    }
+                    @if (createUserForm.get('email')?.hasError('email')) {
+                      <mat-error>Email inválido</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Contraseña</mat-label>
+                    <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password" required>
+                    <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+                      <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+                    </button>
+                    @if (createUserForm.get('password')?.hasError('required')) {
+                      <mat-error>Contraseña es requerida</mat-error>
+                    }
+                    @if (createUserForm.get('password')?.hasError('minlength')) {
+                      <mat-error>Mínimo 6 caracteres</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Teléfono (opcional)</mat-label>
+                    <input matInput formControlName="telefono">
+                    <mat-icon matSuffix>phone</mat-icon>
+                  </mat-form-field>
+                </div>
+
+                <div class="form-actions">
+                  <button mat-raised-button color="primary" type="submit"
+                          [disabled]="createUserForm.invalid || isCreatingUser"
+                          class="action-button">
+                    @if (isCreatingUser) {
+                      <mat-spinner diameter="20"></mat-spinner>
+                    } @else {
+                      <mat-icon>person_add</mat-icon>
+                    }
+                    <span>{{isCreatingUser ? 'Creando...' : 'Crear Usuario'}}</span>
+                  </button>
+
+                  <button mat-button type="button" (click)="resetCreateForm()" class="action-button">
+                    <mat-icon>refresh</mat-icon>
+                    Limpiar Formulario
+                  </button>
+                </div>
+              </form>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      }
+
+      <!-- Tab 1: Cambiar Rol -->
+      @if (activeTab === 1) {
+        <div class="tab-content">
+          <mat-card class="main-card">
+            <mat-card-header>
+              <div mat-card-avatar class="card-avatar change-role">
+                <mat-icon>swap_horiz</mat-icon>
+              </div>
+              <mat-card-title>Cambiar Rol de Usuario</mat-card-title>
+              <mat-card-subtitle>Modificar el rol de un usuario existente</mat-card-subtitle>
+            </mat-card-header>
+
+            <mat-card-content>
+              <form [formGroup]="changeRoleForm" (ngSubmit)="changeRole()">
+                <div class="form-grid single-column">
+                  <mat-form-field appearance="outline">
+                    <mat-label>ID del Usuario</mat-label>
+                    <input matInput type="number" formControlName="userId" required>
+                    <mat-icon matSuffix>tag</mat-icon>
+                    <mat-hint>Ingrese el ID numérico del usuario</mat-hint>
+                    @if (changeRoleForm.get('userId')?.hasError('required')) {
+                      <mat-error>ID del usuario es requerido</mat-error>
+                    }
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Nuevo Rol</mat-label>
+                    <mat-select formControlName="newRole" required>
+                      <mat-option [value]="TipoUsuarioEnum.ESTUDIANTE">
+                        <mat-icon>school</mat-icon>
+                        Estudiante
+                      </mat-option>
+                      <mat-option [value]="TipoUsuarioEnum.DOCENTE">
+                        <mat-icon>person</mat-icon>
+                        Docente
+                      </mat-option>
+                      <mat-option [value]="TipoUsuarioEnum.COORDINADOR">
+                        <mat-icon>supervisor_account</mat-icon>
+                        Coordinador
+                      </mat-option>
+                      <mat-option [value]="TipoUsuarioEnum.ADMINISTRADOR">
+                        <mat-icon>admin_panel_settings</mat-icon>
+                        Administrador
+                      </mat-option>
+                    </mat-select>
+                    @if (changeRoleForm.get('newRole')?.hasError('required')) {
+                      <mat-error>Seleccione un nuevo rol</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+
+                <div class="form-actions">
+                  <button mat-raised-button color="accent" type="submit"
+                          [disabled]="changeRoleForm.invalid || isChangingRole"
+                          class="action-button">
+                    @if (isChangingRole) {
+                      <mat-spinner diameter="20"></mat-spinner>
+                    } @else {
+                      <mat-icon>swap_horiz</mat-icon>
+                    }
+                    <span>{{isChangingRole ? 'Cambiando...' : 'Cambiar Rol'}}</span>
+                  </button>
+
+                  <button mat-button type="button" (click)="resetChangeRoleForm()" class="action-button">
+                    <mat-icon>refresh</mat-icon>
+                    Limpiar Formulario
+                  </button>
+                </div>
+              </form>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      }
+
+      <!-- admin.component.html - Sección actualizada para Tab 2 -->
+
+<!-- Tab 2: Lista de Usuarios - REEMPLAZAR LA SECCIÓN EXISTENTE -->
+@if (activeTab === 2) {
+  <div class="tab-content">
+    <mat-card class="main-card">
+      <mat-card-header>
+        <div mat-card-avatar class="card-avatar user-list">
+          <mat-icon>people</mat-icon>
+        </div>
+        <mat-card-title>Lista de Usuarios</mat-card-title>
+        <mat-card-subtitle>Gestión y visualización de usuarios del sistema</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Filtros y búsqueda -->
+        <div class="user-list-filters">
+          <form [formGroup]="searchForm" class="filters-form">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Buscar usuarios</mat-label>
+              <input matInput formControlName="search" placeholder="Nombre, email o código">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Tipo de Usuario</mat-label>
+              <mat-select formControlName="tipoUsuario">
+                <mat-option value="">Todos</mat-option>
+                <mat-option [value]="TipoUsuarioEnum.ESTUDIANTE">
+                  <mat-icon>school</mat-icon>
+                  Estudiante
+                </mat-option>
+                <mat-option [value]="TipoUsuarioEnum.DOCENTE">
+                  <mat-icon>person</mat-icon>
+                  Docente
+                </mat-option>
+                <mat-option [value]="TipoUsuarioEnum.COORDINADOR">
+                  <mat-icon>supervisor_account</mat-icon>
+                  Coordinador
+                </mat-option>
+                <mat-option [value]="TipoUsuarioEnum.ADMINISTRADOR">
+                  <mat-icon>admin_panel_settings</mat-icon>
+                  Administrador
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Estado</mat-label>
+              <mat-select formControlName="activo">
+                <mat-option value="">Todos</mat-option>
+                <mat-option value="true">Activos</mat-option>
+                <mat-option value="false">Inactivos</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <button mat-icon-button type="button" (click)="clearSearch()" matTooltip="Limpiar filtros">
+              <mat-icon>clear</mat-icon>
+            </button>
+
+            <button mat-raised-button color="primary" (click)="loadUsers()" [disabled]="isLoadingUsers">
+              <mat-icon>refresh</mat-icon>
+              Actualizar
+            </button>
+          </form>
+        </div>
+
+        <!-- Tabla de usuarios -->
+        <div class="user-table-container">
+          @if (isLoadingUsers) {
+            <div class="loading-container">
+              <mat-spinner diameter="40"></mat-spinner>
+              <p>Cargando usuarios...</p>
+            </div>
+          } @else {
+            <div class="table-info">
+              <p>Mostrando {{filteredUsers.length}} de {{users.length}} usuarios</p>
+            </div>
+
+            <mat-table [dataSource]="filteredUsers" class="user-table">
+              <!-- Columna ID -->
+              <ng-container matColumnDef="id">
+                <mat-header-cell *matHeaderCellDef>ID</mat-header-cell>
+                <mat-cell *matCellDef="let user">{{user.id}}</mat-cell>
+              </ng-container>
+
+              <!-- Columna Código -->
+              <ng-container matColumnDef="codigoInstitucional">
+                <mat-header-cell *matHeaderCellDef>Código</mat-header-cell>
+                <mat-cell *matCellDef="let user">
+                  <span class="codigo-chip">{{user.codigoInstitucional}}</span>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Columna Nombres -->
+              <ng-container matColumnDef="nombres">
+                <mat-header-cell *matHeaderCellDef>Nombres</mat-header-cell>
+                <mat-cell *matCellDef="let user">
+                  <div class="user-name">
+                    <strong>{{user.nombres}}</strong>
+                    @if (user.apellidos) {
+                      <span>{{user.apellidos}}</span>
+                    }
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Columna Email -->
+              <ng-container matColumnDef="email">
+                <mat-header-cell *matHeaderCellDef>Email</mat-header-cell>
+                <mat-cell *matCellDef="let user">{{user.email}}</mat-cell>
+              </ng-container>
+
+              <!-- Columna Tipo Usuario -->
+              <ng-container matColumnDef="tipoUsuario">
+                <mat-header-cell *matHeaderCellDef>Rol</mat-header-cell>
+                <mat-cell *matCellDef="let user">
+                  <mat-chip-set>
+                    <mat-chip [class]="'role-' + getRoleClass(user.tipoUsuario)">
+                      <mat-icon >{{getRoleIcon(user.tipoUsuario)}}</mat-icon>
+                      {{user.tipoUsuario | titlecase}}
+                    </mat-chip>
+                  </mat-chip-set>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Columna Estado -->
+              <ng-container matColumnDef="activo">
+                <mat-header-cell *matHeaderCellDef>Estado</mat-header-cell>
+                <mat-cell *matCellDef="let user">
+                  <mat-chip [class]="user.activo ? 'status-active' : 'status-inactive'">
+                    <mat-icon matChipAvatar>
+                      {{user.activo ? 'check_circle' : 'cancel'}}
+                    </mat-icon>
+                    {{user.activo ? 'Activo' : 'Inactivo'}}
+                  </mat-chip>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Columna Acciones -->
+              <ng-container matColumnDef="actions">
+                <mat-header-cell *matHeaderCellDef>Acciones</mat-header-cell>
+                <mat-cell *matCellDef="let user">
+                  <button mat-icon-button [matMenuTriggerFor]="userMenu">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                  <mat-menu #userMenu="matMenu">
+                    <button mat-menu-item (click)="editUser(user)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Editar</span>
+                    </button>
+                    <button mat-menu-item (click)="toggleUserStatus(user)">
+                      <mat-icon>{{user.activo ? 'block' : 'check_circle'}}</mat-icon>
+                      <span>{{user.activo ? 'Desactivar' : 'Activar'}}</span>
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="deleteUser(user)" class="danger-action">
+                      <mat-icon>delete</mat-icon>
+                      <span>Eliminar</span>
+                    </button>
+                  </mat-menu>
+                </mat-cell>
+              </ng-container>
+
+              <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+              <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+            </mat-table>
+
+            @if (filteredUsers.length === 0) {
+              <div class="no-data">
+                <mat-icon class="large-icon">person_off</mat-icon>
+                <h3>No se encontraron usuarios</h3>
+                <p>No hay usuarios que coincidan con los filtros aplicados.</p>
+              </div>
+            }
+          }
+        </div>
+
+        <!-- Acciones adicionales -->
+        <div class="table-actions">
+          <button mat-raised-button color="accent" (click)="exportUserData()">
+            <mat-icon>download</mat-icon>
+            Exportar Lista
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}
+
+      <!-- Tab 3: Información -->
+      @if (activeTab === 3) {
+        <div class="tab-content">
+          <div class="info-cards-grid">
+            <mat-card class="info-card">
+              <mat-card-header>
+                <div mat-card-avatar class="card-avatar info">
+                  <mat-icon>info</mat-icon>
+                </div>
+                <mat-card-title>Roles del Sistema</mat-card-title>
+                <mat-card-subtitle>Información sobre los diferentes tipos de usuario</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="roles-info">
+                  <div class="role-item">
+                    <div class="role-header">
+                      <mat-icon class="role-icon estudiante">school</mat-icon>
+                      <strong>Estudiante</strong>
+                    </div>
+                    <p>Acceso básico al sistema, puede ver materias y calificaciones.</p>
+                    <div class="role-permissions">
+                      <mat-chip-set>
+                        <mat-chip>Ver proyectos</mat-chip>
+                        <mat-chip>Ver calificaciones</mat-chip>
+
+                      </mat-chip-set>
+                    </div>
+                  </div>
+
+                  <div class="role-item">
+                    <div class="role-header">
+                      <mat-icon class="role-icon docente">person</mat-icon>
+                      <strong>Docente</strong>
+                    </div>
+                    <p>Puede gestionar clases, calificar estudiantes y ver reportes.</p>
+                    <div class="role-permissions">
+                      <mat-chip-set>
+                        <mat-chip>Gestionar clases</mat-chip>
+                        <mat-chip>Calificar estudiantes</mat-chip>
+                        <mat-chip>Ver reportes</mat-chip>
+                      </mat-chip-set>
+                    </div>
+                  </div>
+
+                  <div class="role-item">
+                    <div class="role-header">
+                      <mat-icon class="role-icon coordinador">supervisor_account</mat-icon>
+                      <strong>Coordinador</strong>
+                    </div>
+                    <p>Gestiona programas académicos y supervisa docentes.</p>
+                    <div class="role-permissions">
+                      <mat-chip-set>
+                        <mat-chip>Gestionar programas</mat-chip>
+                        <mat-chip>Supervisar docentes</mat-chip>
+                        <mat-chip>Reportes avanzados</mat-chip>
+                      </mat-chip-set>
+                    </div>
+                  </div>
+
+                  <div class="role-item">
+                    <div class="role-header">
+                      <mat-icon class="role-icon administrador">admin_panel_settings</mat-icon>
+                      <strong>Administrador</strong>
+                    </div>
+                    <p>Control total del sistema, gestión de usuarios y configuración.</p>
+                    <div class="role-permissions">
+                      <mat-chip-set>
+                        <mat-chip>Control total</mat-chip>
+                        <mat-chip>Gestión usuarios</mat-chip>
+                        <mat-chip>Configuración sistema</mat-chip>
+                      </mat-chip-set>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="info-card">
+              <mat-card-header>
+                <div mat-card-avatar class="card-avatar security">
+                  <mat-icon>security</mat-icon>
+                </div>
+                <mat-card-title>Consejos de Seguridad</mat-card-title>
+                <mat-card-subtitle>Buenas prácticas para la administración</mat-card-subtitle>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="security-tips">
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">lock</mat-icon>
+                    <div>
+                      <strong>Contraseñas Seguras</strong>
+                      <p>Use contraseñas de al menos 6 caracteres con combinación de letras, números y símbolos.</p>
+                    </div>
+                  </div>
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">verified_user</mat-icon>
+                    <div>
+                      <strong>Verificación de Datos</strong>
+                      <p>Verifique siempre los datos antes de crear o modificar usuarios.</p>
+                    </div>
+                  </div>
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">update</mat-icon>
+                    <div>
+                      <strong>Cambios Inmediatos</strong>
+                      <p>Los cambios de rol son inmediatos y afectan el acceso del usuario.</p>
+                    </div>
+                  </div>
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">history</mat-icon>
+                    <div>
+                      <strong>Registro de Cambios</strong>
+                      <p>Mantenga un registro de los cambios administrativos realizados.</p>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      }
+    </main>
+  </div>
+</div>

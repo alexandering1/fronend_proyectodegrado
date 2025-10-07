@@ -1,0 +1,1137 @@
+/* admin.component.scss */
+.admin-layout {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* HEADER */
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+
+  .header-title {
+    font-size: 1.2em;
+    font-weight: 500;
+    margin-left: 16px;
+  }
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .user-name {
+      font-weight: 500;
+      color: white;
+    }
+  }
+}
+
+/* CONTAINER */
+.admin-container {
+  display: flex;
+  min-height: calc(100vh - 64px);
+}
+
+/* SIDEBAR */
+.admin-sidebar {
+  width: 280px;
+  background: white;
+  border-right: 1px solid #e0e0e0;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+
+  .sidebar-content {
+    padding: 24px;
+    height: 100%;
+  }
+
+  h3 {
+    margin: 0 0 16px 0;
+    color: #333;
+    font-weight: 500;
+    font-size: 1.1em;
+  }
+
+  h4 {
+    margin: 24px 0 12px 0;
+    color: #666;
+    font-weight: 500;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+.admin-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    margin-bottom: 4px;
+  }
+}
+
+.nav-button {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: #666;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: #f5f5f5;
+    color: #333;
+  }
+
+  &.active {
+    background-color: #1976d2;
+    color: white;
+
+    mat-icon {
+      color: white;
+    }
+  }
+
+  mat-icon {
+    margin-right: 12px;
+    color: inherit;
+  }
+}
+
+/* QUICK STATS */
+.quick-stats {
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .stat-icon {
+    font-size: 20px;
+    width: 20px;
+
+    &.estudiante { color: #4CAF50; }
+    &.docente { color: #2196F3; }
+    &.coordinador { color: #FF9800; }
+    &.administrador { color: #f44336; }
+  }
+
+  .stat-info {
+    display: flex;
+    flex-direction: column;
+
+    .stat-number {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .stat-label {
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+}
+
+/* MAIN CONTENT */
+.admin-main {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.tab-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* CARDS */
+.main-card {
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-radius: 12px;
+}
+
+.card-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: white;
+
+  &.create-user {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+  }
+
+  &.change-role {
+    background: linear-gradient(135deg, #FF9800, #f57c00);
+  }
+
+  &.user-list {
+    background: linear-gradient(135deg, #2196F3, #1976d2);
+  }
+
+  &.info {
+    background: linear-gradient(135deg, #9C27B0, #7b1fa2);
+  }
+
+  &.security {
+    background: linear-gradient(135deg, #f44336, #d32f2f);
+  }
+
+  mat-icon {
+    font-size: 24px;
+  }
+}
+
+/* FORMS */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+
+  &.single-column {
+    grid-template-columns: 1fr;
+    max-width: 400px;
+  }
+
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 24px;
+}
+
+.action-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+  height: 48px;
+
+  mat-icon {
+    font-size: 20px;
+  }
+}
+
+/* INFO CARDS GRID */
+.info-cards-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.info-card {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-radius: 12px;
+}
+
+/* ROLES INFO */
+.roles-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.role-item {
+  padding: 16px;
+  background-color: #fafafa;
+  border-radius: 8px;
+  border-left: 4px solid transparent;
+
+  &:nth-child(1) { border-left-color: #4CAF50; }
+  &:nth-child(2) { border-left-color: #2196F3; }
+  &:nth-child(3) { border-left-color: #FF9800; }
+  &:nth-child(4) { border-left-color: #f44336; }
+}
+
+.role-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+
+  strong {
+    font-size: 1.1em;
+    color: #333;
+  }
+}
+
+.role-icon {
+  font-size: 24px;
+  width: 24px;
+
+  &.estudiante { color: #4CAF50; }
+  &.docente { color: #2196F3; }
+  &.coordinador { color: #FF9800; }
+  &.administrador { color: #f44336; }
+}
+
+.role-permissions {
+  margin-top: 12px;
+
+  mat-chip {
+    margin-right: 8px;
+    margin-bottom: 4px;
+  }
+}
+
+/* SECURITY TIPS */
+.security-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tip-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background-color: #fafafa;
+  border-radius: 8px;
+
+  .tip-icon {
+    color: #1976d2;
+    font-size: 24px;
+    margin-top: 4px;
+  }
+
+  div {
+    flex: 1;
+
+    strong {
+      display: block;
+      color: #333;
+      margin-bottom: 4px;
+      font-size: 1em;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0;
+      color: #666;
+      font-size: 0.9em;
+      line-height: 1.4;
+    }
+  }
+}
+
+/* COMING SOON */
+.coming-soon {
+  text-align: center;
+  padding: 48px 24px;
+  color: #666;
+
+  .large-icon {
+    font-size: 72px;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 16px;
+    color: #bbb;
+  }
+
+  h3 {
+    margin-bottom: 12px;
+    color: #333;
+    font-size: 1.5em;
+  }
+
+  p {
+    margin-bottom: 8px;
+    color: #666;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* ROLE CLASSES */
+.role-estudiante {
+  background-color: #4CAF50 !important;
+  color: white !important;
+}
+
+.role-docente {
+  background-color: #2196F3 !important;
+  color: white !important;
+}
+
+.role-coordinador {
+  background-color: #FF9800 !important;
+  color: white !important;
+}
+
+.role-administrador {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+/* =============================================================================
+   USER LIST SPECIFIC STYLES - MODIFICACIONES PRINCIPALES
+   ============================================================================= */
+
+/* Filtros de usuarios */
+.user-list-filters {
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #f5f5f5;
+  border-radius: 8px;
+
+  .filters-form {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+
+    .search-field {
+      min-width: 300px;
+      flex: 1;
+    }
+
+    mat-form-field {
+      min-width: 200px;
+    }
+  }
+}
+
+/* Contenedor de tabla */
+.user-table-container {
+  .table-info {
+    margin-bottom: 16px;
+    color: #666;
+    font-size: 14px;
+  }
+
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+
+    p {
+      margin-top: 16px;
+      color: #666;
+    }
+  }
+
+  .no-data {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+
+    .large-icon {
+      font-size: 64px;
+      height: 64px;
+      width: 64px;
+      color: #ccc;
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #999;
+      margin: 0;
+    }
+  }
+}
+
+/* Tabla de usuarios - CONFIGURACIÓN PRINCIPAL */
+.user-table {
+  width: 100%;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+  mat-header-cell {
+    font-weight: 600;
+    color: #333;
+    background: #fafafa;
+  }
+
+  mat-cell {
+    padding: 12px 8px;
+  }
+
+  mat-row:hover {
+    background-color: #f5f5f5;
+  }
+
+  .user-name {
+    display: flex;
+    flex-direction: column;
+
+    strong {
+      font-weight: 500;
+      color: #333;
+    }
+
+    span {
+      font-size: 12px;
+      color: #666;
+      margin-top: 2px;
+    }
+  }
+
+  .codigo-chip {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+/* OCULTAR COLUMNA ID */
+.mat-column-id {
+  display: none !important;
+  width: 0 !important;
+  max-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* CONFIGURACIÓN PARA COLUMNA DE EMAIL */
+.mat-column-email {
+  min-width: 200px !important;
+  max-width: 300px !important;
+  width: auto !important;
+
+  mat-cell, mat-header-cell {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    word-wrap: break-word !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    line-height: 1.3 !important;
+    padding: 12px 8px !important;
+  }
+
+  mat-cell {
+    font-size: 14px;
+    color: #333;
+    font-family: inherit;
+  }
+}
+
+/* CONFIGURACIÓN MEJORADA PARA COLUMNA DE ROL - MÁS ANCHA */
+.mat-column-tipoUsuario {
+  min-width: 160px !important;
+  max-width: 200px !important;
+  width: 180px !important;
+
+  mat-cell, mat-header-cell {
+    padding: 12px 8px !important;
+    text-align: left !important;
+  }
+
+  mat-cell {
+    mat-chip-set {
+      justify-content: flex-start;
+      margin: 0;
+
+      mat-chip {
+        min-height: 32px !important;
+        padding: 0 12px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        border-radius: 16px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        white-space: nowrap !important;
+
+        mat-icon {
+          font-size: 16px !important;
+          width: 16px !important;
+          height: 16px !important;
+          margin: 0 !important;
+        }
+      }
+    }
+  }
+}
+
+/* CONFIGURACIÓN PARA COLUMNA DE ESTADO */
+.mat-column-activo {
+  min-width: 120px !important;
+  max-width: 140px !important;
+  width: 130px !important;
+
+  mat-cell, mat-header-cell {
+    padding: 12px 8px !important;
+    text-align: center !important;
+  }
+
+  mat-cell {
+    mat-chip {
+      min-height: 28px !important;
+      font-size: 12px !important;
+      font-weight: 500 !important;
+      border-radius: 14px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      padding: 0 8px !important;
+
+      mat-icon {
+        font-size: 14px !important;
+        width: 14px !important;
+        height: 14px !important;
+        margin: 0 !important;
+      }
+    }
+  }
+}
+
+/* CONFIGURACIÓN PARA COLUMNA DE ACCIONES */
+.mat-column-actions {
+  min-width: 80px !important;
+  max-width: 100px !important;
+  width: 90px !important;
+  text-align: center !important;
+
+  mat-cell, mat-header-cell {
+    padding: 8px !important;
+    text-align: center !important;
+  }
+}
+
+/* Estilos adicionales para asegurar que el email se muestre completo */
+.user-table mat-cell:nth-child(4) { /* 4ta columna es email en tu HTML */
+  min-width: 200px;
+  max-width: 300px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  word-wrap: break-word;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  line-height: 1.3;
+}
+
+.user-table mat-header-cell:nth-child(4) {
+  min-width: 200px;
+  max-width: 300px;
+}
+
+/* Chips de rol - COLORES MEJORADOS */
+.role-estudiante {
+  background-color: #4CAF50 !important;
+  color: white !important;
+
+  mat-icon {
+    color: white !important;
+  }
+}
+
+.role-docente {
+  background-color: #2196F3 !important;
+  color: white !important;
+
+  mat-icon {
+    color: white !important;
+  }
+}
+
+.role-coordinador {
+  background-color: #FF9800 !important;
+  color: white !important;
+
+  mat-icon {
+    color: white !important;
+  }
+}
+
+.role-administrador {
+  background-color: #f44336 !important;
+  color: white !important;
+
+  mat-icon {
+    color: white !important;
+  }
+}
+
+/* Chips de estado - COLORES MEJORADOS */
+.status-active {
+  background-color: #4CAF50 !important;
+  color: white !important;
+
+  mat-icon {
+    color: white !important;
+  }
+}
+
+.status-inactive {
+  background-color: #f44336 !important;
+  color: white !important;
+
+  mat-icon {
+    color: white !important;
+  }
+}
+
+/* Acciones de tabla */
+.table-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.danger-action {
+  color: #f44336 !important;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 1200px) {
+  .tab-content {
+    max-width: 95%;
+  }
+
+  .user-table {
+    font-size: 14px;
+
+    /* Ajustar anchos en tablets */
+    .mat-column-tipoUsuario {
+      min-width: 140px !important;
+      max-width: 160px !important;
+      width: 150px !important;
+    }
+
+    .mat-column-email {
+      min-width: 180px !important;
+      max-width: 220px !important;
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .admin-container {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e0e0e0;
+
+    .sidebar-content {
+      padding: 16px;
+    }
+  }
+
+  .nav-button {
+    padding: 8px 12px;
+    font-size: 0.9em;
+  }
+
+  .quick-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+
+    .stat-item {
+      border: 1px solid #f0f0f0;
+      border-radius: 8px;
+      padding: 12px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+  }
+
+  .tab-content {
+    max-width: 100%;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-list-filters .filters-form {
+    flex-direction: column;
+    align-items: stretch;
+
+    .search-field {
+      min-width: auto;
+    }
+
+    mat-form-field {
+      min-width: auto;
+    }
+  }
+
+  .info-cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Tabla responsive para tablets */
+  .user-table {
+    .mat-column-tipoUsuario {
+      min-width: 120px !important;
+      max-width: 140px !important;
+      width: 130px !important;
+
+      mat-cell mat-chip-set mat-chip {
+        font-size: 12px !important;
+        padding: 0 8px !important;
+        min-height: 28px !important;
+      }
+    }
+
+    .mat-column-email {
+      min-width: 150px !important;
+      max-width: 180px !important;
+
+      mat-cell {
+        font-size: 13px !important;
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-layout {
+    .user-info .user-name {
+      display: none;
+    }
+  }
+
+  .admin-main {
+    padding: 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+
+    &.single-column {
+      max-width: 100%;
+    }
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+
+    .action-button {
+      min-width: auto;
+      width: 100%;
+    }
+  }
+
+  .info-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .roles-info {
+    gap: 16px;
+  }
+
+  .role-item {
+    padding: 12px;
+  }
+
+  .security-tips {
+    gap: 12px;
+  }
+
+  .tip-item {
+    padding: 12px;
+    flex-direction: column;
+    text-align: center;
+
+    .tip-icon {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+  }
+
+  /* Tabla responsive para móviles */
+  .user-table {
+    font-size: 13px;
+
+    mat-cell, mat-header-cell {
+      padding: 8px 4px;
+    }
+
+    .mat-column-tipoUsuario {
+      min-width: 100px !important;
+      max-width: 120px !important;
+      width: 110px !important;
+
+      mat-cell mat-chip-set mat-chip {
+        font-size: 11px !important;
+        padding: 0 6px !important;
+        min-height: 24px !important;
+
+        mat-icon {
+          font-size: 14px !important;
+        }
+      }
+    }
+
+    .mat-column-email {
+      min-width: 120px !important;
+      max-width: 140px !important;
+
+      mat-cell {
+        font-size: 12px !important;
+        line-height: 1.2 !important;
+      }
+    }
+
+    .mat-column-activo {
+      min-width: 90px !important;
+      max-width: 100px !important;
+      width: 95px !important;
+
+      mat-cell mat-chip {
+        font-size: 10px !important;
+        min-height: 24px !important;
+      }
+    }
+
+    .mat-column-actions {
+      min-width: 60px !important;
+      max-width: 70px !important;
+      width: 65px !important;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-header {
+    .header-title {
+      font-size: 1em;
+      margin-left: 8px;
+    }
+  }
+
+  .admin-main {
+    padding: 12px;
+  }
+
+  .main-card {
+    margin-bottom: 16px;
+    border-radius: 8px;
+  }
+
+  .card-avatar {
+    width: 40px;
+    height: 40px;
+
+    mat-icon {
+      font-size: 20px;
+    }
+  }
+
+  .form-grid {
+    gap: 12px;
+  }
+
+  .action-button {
+    height: 44px;
+    font-size: 0.9em;
+  }
+
+  .coming-soon {
+    padding: 32px 16px;
+
+    .large-icon {
+      font-size: 56px;
+      width: 56px;
+      height: 56px;
+    }
+
+    h3 {
+      font-size: 1.3em;
+    }
+  }
+
+  /* Tabla muy pequeña */
+  .user-table {
+    font-size: 12px;
+
+    .mat-column-tipoUsuario {
+      min-width: 90px !important;
+      max-width: 100px !important;
+      width: 95px !important;
+
+      mat-cell mat-chip-set mat-chip {
+        font-size: 10px !important;
+        padding: 0 4px !important;
+        min-height: 22px !important;
+
+        mat-icon {
+          font-size: 12px !important;
+          width: 12px !important;
+          height: 12px !important;
+        }
+      }
+    }
+
+    .mat-column-email {
+      min-width: 100px !important;
+      max-width: 110px !important;
+
+      mat-cell {
+        font-size: 11px !important;
+      }
+    }
+
+    .mat-column-activo {
+      min-width: 80px !important;
+      max-width: 90px !important;
+      width: 85px !important;
+
+      mat-cell mat-chip {
+        font-size: 9px !important;
+        min-height: 22px !important;
+        padding: 0 4px !important;
+      }
+    }
+  }
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-content {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.nav-button {
+  &:hover {
+    transform: translateX(4px);
+  }
+}
+
+.main-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+/* CUSTOM SCROLLBAR */
+.admin-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.admin-main::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.admin-main::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+
+  &:hover {
+    background: #a1a1a1;
+  }
+}
+
+/* TABLA OVERRIDE PARA ASEGURAR FUNCIONAMIENTO */
+::ng-deep .user-table {
+  .mat-column-id {
+    display: none !important;
+  }
+
+  .mat-column-email {
+    .mat-cell, .mat-header-cell {
+      white-space: normal !important;
+      overflow: visible !important;
+      word-break: break-word !important;
+    }
+  }
+
+  .mat-column-tipoUsuario {
+    .mat-cell, .mat-header-cell {
+      white-space: nowrap !important;
+      overflow: visible !important;
+    }
+
+    .mat-cell {
+      mat-chip-set {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+
+        mat-chip {
+          flex-shrink: 0 !important;
+          white-space: nowrap !important;
+        }
+      }
+    }
+  }
+}
+
+/* MEJORAS ADICIONALES PARA CHIPS DE ROL */
+::ng-deep .user-table .mat-column-tipoUsuario mat-chip {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+
+  &:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15) !important;
+  }
+}
+
+/* ASEGURAR QUE LOS ICONOS EN LOS CHIPS SE VEN BIEN */
+::ng-deep .user-table mat-chip mat-icon {
+  vertical-align: middle !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}

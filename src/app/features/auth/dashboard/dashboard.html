@@ -1,0 +1,754 @@
+<!-- dashboard.component.html -->
+<div class="dashboard-layout">
+  <!-- Sidebar -->
+  <nav class="sidebar" [class.sidebar-collapsed]="sidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo-container">
+        <mat-icon class="logo-icon">assignment</mat-icon>
+        <span class="logo-text" [class.hidden]="sidebarCollapsed">SISTEGRA-UP</span>
+      </div>
+      <button mat-icon-button class="sidebar-toggle" (click)="toggleSidebar()">
+        <mat-icon>{{ sidebarCollapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
+      </button>
+    </div>
+
+    <div class="sidebar-content">
+      <ul class="nav-menu">
+        <!-- Dashboard -->
+        <li class="nav-item">
+          <a class="nav-link active" (click)="setActiveSection('dashboard')">
+            <mat-icon>dashboard</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Dashboard</span>
+          </a>
+        </li>
+
+        <!-- Separador -->
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Trabajos de Grado</span>
+        </li>
+
+        <!-- Opciones para Estudiantes -->
+
+
+
+
+        @if (currentUser?.tipoUsuario === TipoUsuarioEnum.ESTUDIANTE) {
+        <!-- Opciones existentes -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('mi-proyecto')">
+            <mat-icon>folder_open</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Mi Proyecto</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('postular-proyecto')">
+            <mat-icon>add_circle</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Postular Proyecto</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('entregas')">
+            <mat-icon>cloud_upload</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Entregas</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('retroalimentacion')">
+            <mat-icon>feedback</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Retroalimentación</span>
+          </a>
+        </li>
+
+        <!-- Opciones faltantes basadas en el esquema de BD -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('propuestas-programa')">
+            <mat-icon>library_books</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Propuestas del Programa</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('calendario-academico')">
+            <mat-icon>event</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Calendario Académico</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('lineas-investigacion')">
+            <mat-icon>science</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Líneas de Investigación</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('alternativas-grado')">
+            <mat-icon>school</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Alternativas de Grado</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('evaluaciones')">
+            <mat-icon>assessment</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Mis Evaluaciones</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('sustentacion')">
+            <mat-icon>presentation</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Sustentación</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('certificados')">
+            <mat-icon>verified</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Certificados</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('documentos-sistema')">
+            <mat-icon>description</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Documentos y Plantillas</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('notificaciones')">
+            <mat-icon>notifications</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Notificaciones</span>
+          </a>
+        </li>
+        }
+
+        <!-- Opciones para Docentes (Directores) -->
+        @if (isTeacherOrAbove()) {
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Dirección de Proyectos</span>
+        </li>
+        <!-- Opciones existentes -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('mis-proyectos-dirigidos')">
+            <mat-icon>supervised_user_circle</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Proyectos Dirigidos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('revisar-entregas')">
+            <mat-icon>rate_review</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Revisar Entregas</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('seguimiento')">
+            <mat-icon>timeline</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Seguimiento</span>
+          </a>
+        </li>
+
+        <!-- Opciones faltantes para Docentes -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('evaluar-anteproyectos')">
+            <mat-icon>fact_check</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Evaluar Anteproyectos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('crear-propuesta-programa')">
+            <mat-icon>post_add</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Crear Propuesta</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('mis-propuestas')">
+            <mat-icon>folder_shared</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Mis Propuestas</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Evaluación como Jurado</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('asignaciones-jurado')">
+            <mat-icon>gavel</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Asignaciones de Jurado</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('evaluaciones-finales')">
+            <mat-icon>grading</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Evaluaciones Finales</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('sustentaciones-programadas')">
+            <mat-icon>event_available</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Sustentaciones</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('actas-sustentacion')">
+            <mat-icon>assignment_turned_in</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Actas de Sustentación</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Gestión Académica</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('calendario-docente')">
+            <mat-icon>event</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Calendario Académico</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('lineas-investigacion-docente')">
+            <mat-icon>science</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Líneas de Investigación</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('historial-direcciones')">
+            <mat-icon>history</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Historial de Direcciones</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('estadisticas-docente')">
+            <mat-icon>analytics</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Estadísticas</span>
+          </a>
+        </li>
+        }
+
+        <!-- Opciones para Coordinadores -->
+        @if (isCoordinatorOrAbove()) {
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Coordinación</span>
+        </li>
+        <!-- Opciones existentes -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('gestionar-alternativas')">
+            <mat-icon>category</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestionar Alternativas</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('asignar-directores')">
+            <mat-icon>assignment_ind</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Asignar Directores</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('reportes-coordinacion')">
+            <mat-icon>assessment</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Reportes</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('cronograma')">
+            <mat-icon>event_note</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Cronograma</span>
+          </a>
+        </li>
+
+        <!-- Opciones faltantes para Coordinadores -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('revisar-anteproyectos')">
+            <mat-icon>preview</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Revisar Anteproyectos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('asignar-evaluadores')">
+            <mat-icon>person_add</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Asignar Evaluadores</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('gestionar-propuestas')">
+            <mat-icon>library_books</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestionar Propuestas</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Gestión de Jurados</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('asignar-jurados')">
+            <mat-icon>groups</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Asignar Jurados</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('programar-sustentaciones')">
+            <mat-icon>schedule</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Programar Sustentaciones</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('gestionar-actas')">
+            <mat-icon>description</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestionar Actas</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Configuración Académica</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('gestionar-periodos')">
+            <mat-icon>date_range</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestionar Períodos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('calendario-academico-coord')">
+            <mat-icon>event</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Calendario Académico</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('lineas-investigacion-coord')">
+            <mat-icon>science</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Líneas de Investigación</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('criterios-evaluacion')">
+            <mat-icon>rule</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Criterios de Evaluación</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Seguimiento y Control</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('seguimiento-proyectos')">
+            <mat-icon>track_changes</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Seguimiento de Proyectos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('generar-certificados')">
+            <mat-icon>verified</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Generar Certificados</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('estadisticas-coord')">
+            <mat-icon>analytics</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Estadísticas Generales</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('documentos-sistema-coord')">
+            <mat-icon>folder_shared</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Documentos del Sistema</span>
+          </a>
+        </li>
+        }
+
+        <!-- Opciones para Administradores -->
+        @if (isAdmin()) {
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Administración</span>
+        </li>
+        <!-- Opciones existentes -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="goToAdminPanel()">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestión Usuarios</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('configurar-proceso')">
+            <mat-icon>settings</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Configurar Proceso</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('estadisticas-generales')">
+            <mat-icon>bar_chart</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Estadísticas</span>
+          </a>
+        </li>
+
+        <!-- Opciones faltantes para Administradores -->
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('gestion-periodos-admin')">
+            <mat-icon>calendar_today</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestión Períodos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('gestion-alternativas-admin')">
+            <mat-icon>category</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestión Alternativas</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Configuración del Sistema</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('lineas-investigacion-admin')">
+            <mat-icon>science</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Líneas de Investigación</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('criterios-evaluacion-admin')">
+            <mat-icon>rule</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Criterios de Evaluación</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('documentos-plantillas')">
+            <mat-icon>folder_special</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Documentos y Plantillas</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('calendario-sistema')">
+            <mat-icon>event</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Calendario del Sistema</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Monitoreo y Auditoría</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('historial-accesos')">
+            <mat-icon>history</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Historial de Accesos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('monitoreo-sistema')">
+            <mat-icon>monitor</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Monitoreo del Sistema</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('logs-actividad')">
+            <mat-icon>list_alt</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Logs de Actividad</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Reportes y Analytics</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('reportes-completos')">
+            <mat-icon>assessment</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Reportes Completos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('analytics-avanzados')">
+            <mat-icon>analytics</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Analytics Avanzados</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('exportar-datos')">
+            <mat-icon>cloud_download</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Exportar Datos</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Gestión Global</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('todos-anteproyectos')">
+            <mat-icon>folder_open</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Todos los Anteproyectos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('todos-proyectos')">
+            <mat-icon>assignment</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Todos los Proyectos</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('gestionar-certificados')">
+            <mat-icon>verified</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Gestionar Certificados</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('notificaciones-sistema')">
+            <mat-icon>notification_important</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Notificaciones Sistema</span>
+          </a>
+        </li>
+
+        <li class="nav-divider" [class.hidden]="sidebarCollapsed">
+          <span>Mantenimiento</span>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('backup-restore')">
+            <mat-icon>backup</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Backup y Restauración</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('configuracion-sistema')">
+            <mat-icon>tune</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Configuración Sistema</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" (click)="setActiveSection('limpieza-datos')">
+            <mat-icon>cleaning_services</mat-icon>
+            <span [class.hidden]="sidebarCollapsed">Limpieza de Datos</span>
+          </a>
+        </li>
+        }
+      </ul>
+
+      <!-- Estadísticas rápidas específicas de SISTEGRA-UP -->
+
+
+      <!-- User info en la parte inferior -->
+      <div class="sidebar-footer">
+        <div class="user-profile"
+          [matTooltip]="sidebarCollapsed ? (currentUser?.nombres + ' ' + currentUser?.apellidos) : ''">
+          <div class="user-avatar">
+            <mat-icon>account_circle</mat-icon>
+          </div>
+          <div class="user-details" [class.hidden]="sidebarCollapsed">
+            <div class="user-name">{{currentUser?.nombres}} {{currentUser?.apellidos}}</div>
+            <div class="user-role">{{getRoleDisplayName(currentUser?.tipoUsuario)}}</div>
+          </div>
+          <button mat-icon-button [matMenuTriggerFor]="userMenu" class="user-menu-button">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-content" [class.main-content-expanded]="sidebarCollapsed">
+    <!-- Top Bar -->
+    <mat-toolbar class="top-bar">
+      <div class="breadcrumb">
+        <mat-icon>assignment</mat-icon>
+        <span>SISTEGRA-UP</span>
+        <mat-icon>chevron_right</mat-icon>
+        <span>{{ getBreadcrumbText() }}</span>
+      </div>
+
+      <div class="top-bar-actions">
+        <button mat-icon-button>
+          <mat-icon [matBadge]="3" matBadgeColor="warn">notifications</mat-icon>
+        </button>
+        <mat-chip-set>
+          <mat-chip [class]="getRoleClass(currentUser?.tipoUsuario)">
+            {{getRoleDisplayName(currentUser?.tipoUsuario)}}
+          </mat-chip>
+        </mat-chip-set>
+      </div>
+    </mat-toolbar>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <!-- Dashboard Home -->
+      @if (activeSection === 'dashboard') {
+      <div class="welcome-section">
+        <h1>¡Bienvenido a SISTEGRA-UP, {{currentUser?.nombres}}!</h1>
+        <p class="welcome-subtitle">
+          Sistema de Seguimiento de Trabajos de Grado - {{getRoleDisplayName(currentUser?.tipoUsuario)}}
+        </p>
+      </div>
+
+      <div class="stats-cards">
+        <!-- Cards específicos para Estudiantes -->
+        @if (currentUser?.tipoUsuario === TipoUsuarioEnum.ESTUDIANTE) {
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-content">
+              <mat-icon class="stat-icon student">folder_open</mat-icon>
+              <div class="stat-details">
+                <h3>{{studentStats.proyectoActual ? 'Activo' : 'Sin Proyecto'}}</h3>
+                <p>Estado del Proyecto</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-content">
+              <mat-icon class="stat-icon progress">timeline</mat-icon>
+              <div class="stat-details">
+                <h3>{{studentStats.progreso}}%</h3>
+                <p>Progreso Actual</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-content">
+              <mat-icon class="stat-icon deliveries">cloud_upload</mat-icon>
+              <div class="stat-details">
+                <h3>{{studentStats.entregas}}</h3>
+                <p>Entregas Realizadas</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        }
+
+        <!-- Cards específicos para Docentes -->
+        @if (isTeacherOrAbove()) {
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-content">
+              <mat-icon class="stat-icon teacher">supervised_user_circle</mat-icon>
+              <div class="stat-details">
+                <h3>{{teacherStats.proyectosDirigidos}}</h3>
+                <p>Proyectos Dirigidos</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="stat-card">
+          <mat-card-content>
+            <div class="stat-content">
+              <mat-icon class="stat-icon pending">pending_actions</mat-icon>
+              <div class="stat-details">
+                <h3>{{teacherStats.entregasPendientes}}</h3>
+                <p>Entregas por Revisar</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+        }
+
+        <!-- Info Card con información del usuario -->
+        <mat-card class="info-card-main">
+          <mat-card-header>
+            <mat-card-title>Mi Información - SISTEGRA UP</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="user-info-list">
+              <div class="info-item">
+                <mat-icon>badge</mat-icon>
+                <span><strong>Código:</strong> {{currentUser?.codigoInstitucional}}</span>
+              </div>
+              <div class="info-item">
+                <mat-icon>email</mat-icon>
+                <span><strong>Email:</strong> {{currentUser?.email}}</span>
+              </div>
+              <div class="info-item">
+                <mat-icon>school</mat-icon>
+                <span><strong>Programa:</strong> Ingeniería de Sistemas</span>
+              </div>
+              @if (currentUser?.telefono) {
+              <div class="info-item">
+                <mat-icon>phone</mat-icon>
+                <span><strong>Teléfono:</strong> {{currentUser?.telefono}}</span>
+              </div>
+              }
+              <div class="info-item">
+                <mat-icon>date_range</mat-icon>
+                <span><strong>Registro:</strong> {{currentUser?.fechaRegistro | date:'dd/MM/yyyy'}}</span>
+              </div>
+              <div class="info-item">
+                <mat-icon [style.color]="currentUser?.activo ? 'green' : 'red'">
+                  {{currentUser?.activo ? 'verified' : 'block'}}
+                </mat-icon>
+                <span><strong>Estado:</strong> {{currentUser?.activo ? 'Activo' : 'Inactivo'}}</span>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+      }
+
+      <!-- Otras secciones específicas de SISTEGRA-UP -->
+      @if (activeSection !== 'dashboard'){
+
+
+        <div class="section-content">
+
+     
+        <mat-card>
+          <mat-card-header>
+            <mat-card-title>{{ getSectionTitle() }}</mat-card-title>
+            <mat-card-subtitle>{{ getSectionSubtitle() }}</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            <!-- Contenido específico para Mi Proyecto (Estudiantes) -->
+            @if (activeSection === 'mi-proyecto' && currentUser?.tipoUsuario === TipoUsuarioEnum.ESTUDIANTE) {
+            <div class="project-overview">
+              <div class="project-status">
+                <mat-icon class="status-icon">folder_open</mat-icon>
+                <div class="status-info">
+                  <h3>{{studentStats.proyectoActual ? 'Proyecto Activo' : 'Sin Proyecto Activo'}}</h3>
+                  <p> {{studentStats.proyectoActual ? 'Continúa con el desarrollo de tu trabajo de grado' : 'Postúlate a un proyecto para comenzar' }} </p>
+                </div>
+              </div>
+              @if (studentStats.proyectoActual) {
+              <div class="project-details">
+                <h4>Detalles del Proyecto</h4>
+                <p><strong>Tipo:</strong> Monografía</p>
+                <p><strong>Director:</strong> Dr. Juan Pérez</p>
+                <p><strong>Fecha de Inicio:</strong> 15/08/2024</p>
+                <p><strong>Progreso:</strong> {{studentStats.progreso}}%</p>
+              </div>
+              }
+            </div>
+               }
+
+
+               <!-- Gestión de Períodos Académicos (Coordinadores y Administradores) -->
+@if (activeSection === 'gestionar-periodos' || activeSection === 'gestion-periodos-admin') {
+  <app-periodos-academicos></app-periodos-academicos>
+}
+
+
+<!-- Calendario Académico -->
+@if (activeSection === 'calendario-academico' || 
+     activeSection === 'calendario-docente' || 
+     activeSection === 'calendario-academico-coord' || 
+     activeSection === 'calendario-sistema') {
+  <app-calendarios></app-calendarios>
+}
+
+            <!-- Contenido genérico para otras secciones -->
+            @else {
+            <div class="coming-soon">
+              <mat-icon class="large-icon">assignment</mat-icon>
+              <h3>Funcionalidad en Desarrollo</h3>
+              <p>Esta sección de SISTEGRA-UP estará disponible próximamente.</p>
+              <p>Aquí podrás gestionar {{ getSectionDescription() }}.</p>
+            </div>
+            }
+          </mat-card-content>
+        </mat-card>
+        </div>
+       }
+    </div>
+
+  </div>
+
+
+  <!-- User Menu -->
+  <mat-menu #userMenu="matMenu">
+    <button mat-menu-item (click)="viewProfile()">
+      <mat-icon>person</mat-icon>
+      <span>Mi Perfil</span>
+    </button>
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Cerrar Sesión</span>
+    </button>
+  </mat-menu>
+</div>

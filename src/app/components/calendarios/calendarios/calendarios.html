@@ -1,0 +1,228 @@
+<!-- src/app/features/calendarios/calendarios.component.html -->
+
+<div class="calendarios-container">
+  <!-- Header -->
+  <div class="header-section">
+    <div class="title-section">
+      <mat-icon class="header-icon">event_note</mat-icon>
+      <div class="title-content">
+        <h1>Calendario Académico</h1>
+        <p class="subtitle">Gestiona las actividades del calendario académico</p>
+      </div>
+    </div>
+    <button mat-raised-button color="primary" (click)="abrirDialogoCrear()" class="btn-crear">
+      <mat-icon>add</mat-icon>
+      Nueva Actividad
+    </button>
+  </div>
+
+  <!-- Filtros y estadísticas -->
+  <div class="filtros-stats-section">
+    <!-- Filtro por período -->
+    <mat-card class="filtro-card">
+      <mat-card-content>
+        <div class="filtro-content">
+          <mat-form-field appearance="outline" class="periodo-select">
+            <mat-label>Filtrar por Período</mat-label>
+            <mat-select [formControl]="periodoSeleccionado">
+              <mat-option [value]="null">Todos los períodos</mat-option>
+              @for (periodo of periodos; track periodo.id) {
+                <mat-option [value]="periodo.id">{{ periodo.nombre }}</mat-option>
+              }
+            </mat-select>
+            <mat-icon matPrefix>filter_list</mat-icon>
+          </mat-form-field>
+          @if (periodoSeleccionado.value) {
+            <button mat-icon-button (click)="limpiarFiltro()" matTooltip="Limpiar filtro">
+              <mat-icon>clear</mat-icon>
+            </button>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Cards de estadísticas -->
+    <div class="stats-cards">
+      <mat-card class="stat-card proxima">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon">schedule</mat-icon>
+            <div class="stat-details">
+              <h3>{{ getActividadesProximas() }}</h3>
+              <p>Próximas</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card en-curso">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon">play_circle</mat-icon>
+            <div class="stat-details">
+              <h3>{{ getActividadesEnCurso() }}</h3>
+              <p>En Curso</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card finalizada">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon">check_circle</mat-icon>
+            <div class="stat-details">
+              <h3>{{ getActividadesFinalizadas() }}</h3>
+              <p>Finalizadas</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Tabla de calendarios -->
+  <mat-card class="table-card">
+    <mat-card-header>
+      <mat-card-title>
+        <div class="table-header">
+          <span>Actividades del Calendario</span>
+          <mat-chip class="total-chip">
+            Total: {{ calendarios.length }}
+          </mat-chip>
+        </div>
+      </mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (loading) {
+        <div class="loading-container">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>Cargando calendarios...</p>
+        </div>
+      } @else if (calendarios.length === 0) {
+        <div class="empty-state">
+          <mat-icon class="empty-icon">event_busy</mat-icon>
+          <h3>No hay actividades registradas</h3>
+          <p>Crea la primera actividad del calendario haciendo clic en "Nueva Actividad"</p>
+        </div>
+      } @else {
+        <div class="table-container">
+          <table mat-table [dataSource]="calendarios" class="calendarios-table">
+
+            <!-- Columna Actividad -->
+            <ng-container matColumnDef="nombreActividad">
+              <th mat-header-cell *matHeaderCellDef>Actividad</th>
+              <td mat-cell *matCellDef="let calendario">
+                <div class="actividad-cell">
+                  <strong>{{ calendario.nombreActividad }}</strong>
+                  @if (calendario.descripcion) {
+                    <small>{{ calendario.descripcion }}</small>
+                  }
+                  @if (getDiasRestantes(calendario) > 0 && getDiasRestantes(calendario) <= 7) {
+                    <mat-chip class="chip-urgente">
+                      <mat-icon>warning</mat-icon>
+                      {{ getDiasRestantes(calendario) }} días
+                    </mat-chip>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Columna Período -->
+            <ng-container matColumnDef="periodo">
+              <th mat-header-cell *matHeaderCellDef>Período</th>
+              <td mat-cell *matCellDef="let calendario">
+                <mat-chip class="chip-periodo">
+                  {{ calendario.periodoAcademicoNombre }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Columna Fecha Inicio -->
+            <ng-container matColumnDef="fechaInicio">
+              <th mat-header-cell *matHeaderCellDef>Fecha Inicio</th>
+              <td mat-cell *matCellDef="let calendario">
+                <div class="fecha-cell">
+                  <mat-icon class="fecha-icon">event</mat-icon>
+                  {{ formatearFecha(calendario.fechaInicio) }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Columna Fecha Fin -->
+            <ng-container matColumnDef="fechaFin">
+              <th mat-header-cell *matHeaderCellDef>Fecha Fin</th>
+              <td mat-cell *matCellDef="let calendario">
+                <div class="fecha-cell">
+                  <mat-icon class="fecha-icon">event</mat-icon>
+                  {{ formatearFecha(calendario.fechaFin) }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Columna Responsable -->
+            <ng-container matColumnDef="responsable">
+              <th mat-header-cell *matHeaderCellDef>Responsable</th>
+              <td mat-cell *matCellDef="let calendario">
+                @if (calendario.responsable) {
+                  <div class="responsable-cell">
+                    <mat-icon>person</mat-icon>
+                    {{ calendario.responsable }}
+                  </div>
+                } @else {
+                  <span class="sin-responsable">Sin asignar</span>
+                }
+              </td>
+            </ng-container>
+
+            <!-- Columna Estado -->
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let calendario">
+                <mat-chip [class]="getEstadoClass(calendario)">
+                  @if (getEstadoActividad(calendario) === 'proxima') {
+                    <mat-icon>schedule</mat-icon>
+                  } @else if (getEstadoActividad(calendario) === 'en-curso') {
+                    <mat-icon>play_circle</mat-icon>
+                  } @else {
+                    <mat-icon>check_circle</mat-icon>
+                  }
+                  {{ getEstadoTexto(calendario) }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Columna Acciones -->
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef>Acciones</th>
+              <td mat-cell *matCellDef="let calendario">
+                <div class="acciones-cell">
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    (click)="abrirDialogoEditar(calendario)"
+                    matTooltip="Editar actividad">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  @if (calendario.activo && getEstadoActividad(calendario) === 'proxima') {
+                    <button
+                      mat-icon-button
+                      color="warn"
+                      (click)="inactivarCalendario(calendario)"
+                      matTooltip="Inactivar actividad">
+                      <mat-icon>block</mat-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,0 +1,115 @@
+<!-- src/app/features/periodos-academicos/periodo-dialog/periodo-dialog.component.html -->
+
+<div class="dialog-container">
+  <div class="dialog-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">{{ iconoDialog }}</mat-icon>
+      <h2>{{ tituloDialog }}</h2>
+    </div>
+    <button mat-icon-button (click)="onCancel()" class="close-button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <form [formGroup]="periodoForm" (ngSubmit)="onSubmit()">
+    <div class="dialog-content">
+      <!-- Nombre del período -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Nombre del Período</mat-label>
+        <input
+          matInput
+          formControlName="nombre"
+          placeholder="Ej: Período 2024-1"
+          required>
+        <mat-icon matPrefix>label</mat-icon>
+        @if (periodoForm.get('nombre')?.hasError('required') && periodoForm.get('nombre')?.touched) {
+          <mat-error>El nombre es obligatorio</mat-error>
+        }
+        @if (periodoForm.get('nombre')?.hasError('maxlength')) {
+          <mat-error>Máximo 255 caracteres</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Descripción -->
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Descripción (Opcional)</mat-label>
+        <textarea
+          matInput
+          formControlName="descripcion"
+          placeholder="Describe el período académico"
+          rows="3"></textarea>
+        <mat-icon matPrefix>description</mat-icon>
+      </mat-form-field>
+
+      <!-- Fechas -->
+      <div class="fechas-container">
+        <mat-form-field appearance="outline" class="fecha-field">
+          <mat-label>Fecha de Inicio</mat-label>
+          <input
+            matInput
+            [matDatepicker]="pickerInicio"
+            formControlName="fechaInicio"
+            required>
+          <mat-icon matPrefix>event</mat-icon>
+          <mat-datepicker-toggle matSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+          <mat-datepicker #pickerInicio></mat-datepicker>
+          @if (periodoForm.get('fechaInicio')?.hasError('required') && periodoForm.get('fechaInicio')?.touched) {
+            <mat-error>La fecha de inicio es obligatoria</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="fecha-field">
+          <mat-label>Fecha de Fin</mat-label>
+          <input
+            matInput
+            [matDatepicker]="pickerFin"
+            formControlName="fechaFin"
+            required>
+          <mat-icon matPrefix>event</mat-icon>
+          <mat-datepicker-toggle matSuffix [for]="pickerFin"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFin></mat-datepicker>
+          @if (periodoForm.get('fechaFin')?.hasError('required') && periodoForm.get('fechaFin')?.touched) {
+            <mat-error>La fecha de fin es obligatoria</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (periodoForm.hasError('fechasInvalidas') && periodoForm.get('fechaFin')?.touched) {
+        <div class="error-message">
+          <mat-icon>error</mat-icon>
+          <span>La fecha de inicio no puede ser posterior a la fecha de fin</span>
+        </div>
+      }
+
+      <!-- Estado activo -->
+      <div class="toggle-container">
+        <mat-slide-toggle formControlName="activo" color="primary">
+          <div class="toggle-label">
+            <mat-icon>{{ periodoForm.get('activo')?.value ? 'check_circle' : 'cancel' }}</mat-icon>
+            <span>{{ periodoForm.get('activo')?.value ? 'Período Activo' : 'Período Inactivo' }}</span>
+          </div>
+        </mat-slide-toggle>
+      </div>
+    </div>
+
+    <div class="dialog-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="onCancel()"
+        class="btn-cancel">
+        <mat-icon>cancel</mat-icon>
+        Cancelar
+      </button>
+      <button
+        mat-raised-button
+        color="primary"
+        type="submit"
+        [disabled]="!periodoForm.valid"
+        class="btn-submit">
+        <mat-icon>{{ modoEdicion ? 'save' : 'add' }}</mat-icon>
+        {{ modoEdicion ? 'Actualizar' : 'Crear' }}
+      </button>
+    </div>
+  </form>
+</div>

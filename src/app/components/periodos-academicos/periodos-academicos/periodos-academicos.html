@@ -1,0 +1,177 @@
+<!-- src/app/features/periodos-academicos/periodos-academicos.component.html -->
+
+<div class="periodos-container">
+  <!-- Header con título y botón de crear -->
+  <div class="header-section">
+    <div class="title-section">
+      <mat-icon class="header-icon">date_range</mat-icon>
+      <div class="title-content">
+        <h1>Gestión de Períodos Académicos</h1>
+        <p class="subtitle">Administra los períodos académicos del sistema</p>
+      </div>
+    </div>
+    <button mat-raised-button color="primary" (click)="abrirDialogoCrear()" class="btn-crear">
+      <mat-icon>add</mat-icon>
+      Nuevo Período
+    </button>
+  </div>
+
+  <!-- Card de estadísticas -->
+  <div class="stats-cards">
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon total">calendar_month</mat-icon>
+          <div class="stat-details">
+            <h3>{{ periodos.length }}</h3>
+            <p>Total de Períodos</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon active">check_circle</mat-icon>
+          <div class="stat-details">
+            <h3>{{ (periodos | filter:'activo':true).length }}</h3>
+            <p>Períodos Activos</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <mat-card-content>
+        <div class="stat-content">
+          <mat-icon class="stat-icon inactive">cancel</mat-icon>
+          <div class="stat-details">
+            <h3>{{ (periodos | filter:'activo':false).length }}</h3>
+            <p>Períodos Inactivos</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Tabla de períodos -->
+  <mat-card class="table-card">
+    <mat-card-header>
+      <mat-card-title>
+        <div class="table-header">
+          <span>Listado de Períodos</span>
+          <button mat-stroked-button (click)="toggleFiltroActivos()" class="btn-filter">
+            <mat-icon>filter_list</mat-icon>
+            {{ mostrarSoloActivos ? 'Mostrar Todos' : 'Solo Activos' }}
+          </button>
+        </div>
+      </mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      @if (loading) {
+        <div class="loading-container">
+          <mat-spinner diameter="50"></mat-spinner>
+          <p>Cargando períodos...</p>
+        </div>
+      } @else if (periodos.length === 0) {
+        <div class="empty-state">
+          <mat-icon class="empty-icon">event_busy</mat-icon>
+          <h3>No hay períodos académicos registrados</h3>
+          <p>Crea tu primer período académico haciendo clic en el botón "Nuevo Período"</p>
+        </div>
+      } @else {
+        <div class="table-container">
+          <table mat-table [dataSource]="periodos" class="periodos-table">
+            
+            <!-- Columna Nombre -->
+            <ng-container matColumnDef="nombre">
+              <th mat-header-cell *matHeaderCellDef>Nombre</th>
+              <td mat-cell *matCellDef="let periodo">
+                <div class="nombre-cell">
+                  <strong>{{ periodo.nombre }}</strong>
+                  @if (periodo.descripcion) {
+                    <small>{{ periodo.descripcion }}</small>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Columna Fecha Inicio -->
+            <ng-container matColumnDef="fechaInicio">
+              <th mat-header-cell *matHeaderCellDef>Fecha Inicio</th>
+              <td mat-cell *matCellDef="let periodo">
+                <div class="fecha-cell">
+                  <mat-icon class="fecha-icon">event</mat-icon>
+                  {{ formatearFecha(periodo.fechaInicio) }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Columna Fecha Fin -->
+            <ng-container matColumnDef="fechaFin">
+              <th mat-header-cell *matHeaderCellDef>Fecha Fin</th>
+              <td mat-cell *matCellDef="let periodo">
+                <div class="fecha-cell">
+                  <mat-icon class="fecha-icon">event</mat-icon>
+                  {{ formatearFecha(periodo.fechaFin) }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Columna Estado -->
+            <ng-container matColumnDef="activo">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let periodo">
+                <mat-chip [class]="periodo.activo ? 'chip-active' : 'chip-inactive'">
+                  <mat-icon>{{ periodo.activo ? 'check_circle' : 'cancel' }}</mat-icon>
+                  {{ periodo.activo ? 'Activo' : 'Inactivo' }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Columna Total Calendarios -->
+            <ng-container matColumnDef="totalCalendarios">
+              <th mat-header-cell *matHeaderCellDef>Calendarios</th>
+              <td mat-cell *matCellDef="let periodo">
+                <div class="calendarios-cell">
+                  <mat-icon class="calendario-icon">event_note</mat-icon>
+                  {{ periodo.totalCalendarios }}
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Columna Acciones -->
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef>Acciones</th>
+              <td mat-cell *matCellDef="let periodo">
+                <div class="acciones-cell">
+                  <button 
+                    mat-icon-button 
+                    color="primary" 
+                    (click)="abrirDialogoEditar(periodo)"
+                    matTooltip="Editar período">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  @if (periodo.activo) {
+                    <button 
+                      mat-icon-button 
+                      color="warn" 
+                      (click)="inactivarPeriodo(periodo)"
+                      matTooltip="Inactivar período">
+                      <mat-icon>block</mat-icon>
+                    </button>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

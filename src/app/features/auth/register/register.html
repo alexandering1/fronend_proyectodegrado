@@ -1,0 +1,182 @@
+<div class="register-container">
+  <mat-card class="register-card">
+
+    <!-- Logo Universidad -->
+    <div class="university-logo">
+      <img src="assets/imagenes/logoescudo.png"
+           alt="Escudo Universidad del Pacífico"
+           class="logo-image"
+           (load)="onUniversityLogoLoad()"
+           (error)="onUniversityLogoError($event)">
+    </div>
+
+    <!-- Títulos -->
+    <mat-card-header class="card-header">
+      <mat-card-title class="card-title">SISTEGRA-UP</mat-card-title>
+      <mat-card-subtitle class="card-subtitle">
+        Registro de Estudiante
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <!-- Formulario de registro -->
+    <mat-card-content class="card-content">
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+
+        <!-- Fila 1: Código y Teléfono -->
+        <div class="form-row">
+          <mat-form-field class="half-width custom-field" appearance="outline">
+            <mat-label>Código Institucional</mat-label>
+            <input matInput formControlName="codigoInstitucional" placeholder="202012345" required>
+            <mat-icon matSuffix class="field-icon">badge</mat-icon>
+            @if (registerForm.get('codigoInstitucional')?.hasError('required') && registerForm.get('codigoInstitucional')?.touched) {
+              <mat-error>Código es requerido</mat-error>
+            }
+            @if (registerForm.get('codigoInstitucional')?.hasError('pattern') && registerForm.get('codigoInstitucional')?.touched) {
+              <mat-error>Solo se permiten números</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="half-width custom-field" appearance="outline">
+            <mat-label>Teléfono</mat-label>
+            <input matInput formControlName="telefono" placeholder="3001234567">
+            <mat-icon matSuffix class="field-icon">phone</mat-icon>
+            @if (registerForm.get('telefono')?.hasError('pattern') && registerForm.get('telefono')?.touched) {
+              <mat-error>Ingrese un teléfono válido (10 dígitos)</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Fila 2: Nombres y Apellidos -->
+        <div class="form-row">
+          <mat-form-field class="half-width custom-field" appearance="outline">
+            <mat-label>Nombres</mat-label>
+            <input matInput formControlName="nombres" placeholder="Juan Carlos" required>
+            <mat-icon matSuffix class="field-icon">person</mat-icon>
+            @if (registerForm.get('nombres')?.hasError('required') && registerForm.get('nombres')?.touched) {
+              <mat-error>Nombres son requeridos</mat-error>
+            }
+            @if (registerForm.get('nombres')?.hasError('minlength') && registerForm.get('nombres')?.touched) {
+              <mat-error>Mínimo 2 caracteres</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="half-width custom-field" appearance="outline">
+            <mat-label>Apellidos</mat-label>
+            <input matInput formControlName="apellidos" placeholder="Pérez García" required>
+            <mat-icon matSuffix class="field-icon">person_outline</mat-icon>
+            @if (registerForm.get('apellidos')?.hasError('required') && registerForm.get('apellidos')?.touched) {
+              <mat-error>Apellidos son requeridos</mat-error>
+            }
+            @if (registerForm.get('apellidos')?.hasError('minlength') && registerForm.get('apellidos')?.touched) {
+              <mat-error>Mínimo 2 caracteres</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- 📌 ACTUALIZADO: Email Institucional con validaciones -->
+        <mat-form-field class="full-width custom-field" appearance="outline">
+          <mat-label>Email Institucional</mat-label>
+          <input matInput
+                 type="email"
+                 formControlName="email"
+                 [placeholder]="getEmailPlaceholder()"
+                 (input)="onEmailInput($event)"
+                 required>
+          <mat-icon matSuffix class="field-icon">email</mat-icon>
+
+          <!-- 📌 NUEVOS: Mensajes de error específicos para email institucional -->
+          @if (registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched) {
+            <mat-error>Email institucional es requerido</mat-error>
+          }
+          @if (registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched) {
+            <mat-error>Formato de email inválido</mat-error>
+          }
+          @if (registerForm.get('email')?.hasError('institutional') && registerForm.get('email')?.touched) {
+            <mat-error>Debe usar su email institucional {{ getInstitutionalDomain() }}</mat-error>
+          }
+
+          <!-- 📌 NUEVO: Ayuda visual para el dominio institucional -->
+          @if (registerForm.get('email')?.value && !registerForm.get('email')?.hasError('institutional') && registerForm.get('email')?.valid) {
+            <mat-hint class="success-hint">✓ Email institucional válido</mat-hint>
+          }
+        </mat-form-field>
+
+        <!-- Contraseña -->
+        <mat-form-field class="full-width custom-field" appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'"
+                 formControlName="password" placeholder="Mínimo 6 caracteres" required>
+          <mat-icon matSuffix class="field-icon">lock</mat-icon>
+          <button mat-icon-button matSuffix type="button" class="password-toggle"
+                  (click)="togglePasswordVisibility()">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (registerForm.get('password')?.hasError('required') && registerForm.get('password')?.touched) {
+            <mat-error>Contraseña es requerida</mat-error>
+          }
+          @if (registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched) {
+            <mat-error>Mínimo 6 caracteres</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- 📌 ACTUALIZADO: Confirmar Contraseña con mejor validación -->
+        <mat-form-field class="full-width custom-field" appearance="outline">
+          <mat-label>Confirmar Contraseña</mat-label>
+          <input matInput [type]="hideConfirmPassword ? 'password' : 'text'"
+                 formControlName="confirmPassword" placeholder="Confirme su contraseña" required>
+          <mat-icon matSuffix class="field-icon">lock_outline</mat-icon>
+          <button mat-icon-button matSuffix type="button" class="password-toggle"
+                  (click)="toggleConfirmPasswordVisibility()">
+            <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+
+          <!-- 📌 MEJORADO: Validación de contraseñas -->
+          @if (registerForm.get('confirmPassword')?.hasError('required') && registerForm.get('confirmPassword')?.touched) {
+            <mat-error>Confirmación de contraseña es requerida</mat-error>
+          }
+          @if (hasPasswordMismatch()) {
+            <mat-error>Las contraseñas no coinciden</mat-error>
+          }
+          @if (!hasPasswordMismatch() && registerForm.get('confirmPassword')?.value && registerForm.get('password')?.value && registerForm.get('confirmPassword')?.valid) {
+            <mat-hint class="success-hint">✓ Las contraseñas coinciden</mat-hint>
+          }
+        </mat-form-field>
+
+        <!-- Botón de envío -->
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit"
+                  class="register-button full-width"
+                  [disabled]="registerForm.invalid || isLoading">
+            @if (isLoading) {
+              <mat-spinner diameter="20" class="button-spinner"></mat-spinner>
+            }
+            <span class="button-text">{{ isLoading ? 'Registrando...' : 'Registrarse' }}</span>
+          </button>
+        </div>
+
+        <!-- 📌 NUEVO: Información adicional sobre el registro -->
+        <div class="registration-info">
+          <p class="info-text">
+            <mat-icon class="info-icon">info</mat-icon>
+            Solo estudiantes con email institucional pueden registrarse
+          </p>
+        </div>
+      </form>
+    </mat-card-content>
+
+    <!-- Enlaces -->
+    <mat-card-actions class="card-actions">
+      <div class="login-link">
+        <p>
+          ¿Ya tienes cuenta?
+          <a routerLink="/auth/login" class="login-link-text">Inicia sesión</a>
+        </p>
+      </div>
+      <div class="help-links">
+        <a href="#" class="help-link">¿Problemas con tu email institucional?</a>
+        <span class="separator">•</span>
+        <a href="#" class="help-link">Ayuda</a>
+      </div>
+    </mat-card-actions>
+  </mat-card>
+</div>
